@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haze29.vercel.app/sitemap.xml
