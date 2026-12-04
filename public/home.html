@@ -1,8 +1,56 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en">
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://haze29.vercel.app/#organization",
+      "name": "Haze",
+      "url": "https://haze29.vercel.app/",
+      "description": "An open engineering initiative building low-cost air-quality monitoring and pollution-source analysis tools.",
+      "sameAs": ["https://github.com/bhavikkapur/haze"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://haze29.vercel.app/#website",
+      "url": "https://haze29.vercel.app/",
+      "name": "Haze",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://haze29.vercel.app/#organization" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://haze29.vercel.app/#webpage",
+      "url": "https://haze29.vercel.app/",
+      "name": "Haze | Air Quality Monitoring & Pollution Source Analysis",
+      "isPartOf": { "@id": "https://haze29.vercel.app/#website" },
+      "about": { "@id": "https://haze29.vercel.app/#organization" },
+      "inLanguage": "en"
+    }
+  ]
+}
+</script>
+
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HAZE — Building pollution accountability from the ground up</title>
-<meta name="description" content="HAZE is an open engineering initiative documenting the journey of building technology that improves environmental accountability.">
+<title>Haze | Air Quality Monitoring &amp; Pollution Source Analysis</title>
+<meta name="description" content="Haze is an open engineering initiative building low-cost PM2.5 and PM10 air-quality monitoring and data tools to trace particulate pollution and support evidence-based accountability in India.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://haze29.vercel.app/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Haze">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Haze | Air Quality Monitoring &amp; Pollution Source Analysis">
+<meta property="og:description" content="Haze is an open engineering initiative building low-cost PM2.5 and PM10 air-quality monitoring and data tools to trace particulate pollution and support evidence-based accountability in India.">
+<meta property="og:url" content="https://haze29.vercel.app/">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Haze | Air Quality Monitoring &amp; Pollution Source Analysis">
+<meta name="twitter:description" content="Haze is an open engineering initiative building low-cost PM2.5 and PM10 air-quality monitoring and data tools to trace particulate pollution and support evidence-based accountability in India.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -27,13 +75,37 @@
 
 <main>
   <section class="hero container">
-    <h1>Haze <span class="accent"> open engineering</span> journal.</h1>
+    <h1>Haze <span class="accent">open pollution</span> source attribution</h1>
     <p class="lead">An open engineering initiative documenting every experiment, prototype, failure and breakthrough.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="/journal.html">Read Mission Logs <span class="arrow">→</span></a>
       <a class="btn btn-secondary" href="https://github.com/bhavikkapur/haze" target="_blank" rel="noreferrer">View GitHub</a>
     </div>
   </section>
+
+  <section class="container" id="what-is-haze">
+  <h2 class="section-title">What is Haze?</h2>
+  <p class="section-lead">Haze is an open-source engineering initiative building low-cost optical sensor nodes that measure particulate matter (PM2.5 and PM10) and the data tools to analyse it. The project starts with construction-site dust in Indian cities, where residents have little verifiable evidence to hold sites accountable.</p>
+
+  <div class="news-columns-2 mt-48">
+    <div class="news-col">
+      <h3>Why PM2.5 and PM10 monitoring matters</h3>
+      <p>PM2.5 and PM10 are fine airborne particles that affect the health of residents and construction workers. Most air-quality websites report area-wide readings but do not attribute pollution to specific sources.</p>
+    </div>
+    <div class="news-col">
+      <h3>How Haze's monitoring approach works</h3>
+      <p>Prototype V0 logs baseline particulate readings outdoors. The current focus is <a class="link-navy" href="/prototypes.html">calibrating low-cost sensors</a> against reference-grade instruments, with every calibration curve and fault published in the <a class="link-navy" href="/journal.html">engineering journal</a>.</p>
+    </div>
+    <div class="news-col">
+      <h3>From data to source attribution</h3>
+      <p>Source attribution aims to link measured pollution to a likely origin, such as a construction site, using sensor data and machine-learning baselines. This is distinct from source apportionment, the research method that estimates how much each source contributes to total particulate mass. Both are planned work on the <a class="link-navy" href="/roadmap.html">roadmap</a>, not yet-delivered results.</p>
+    </div>
+    <div class="news-col">
+      <h3>Research and development objectives</h3>
+      <p>Haze is building verifiable, reproducible measurements that can withstand regulatory scrutiny. Learn more <a class="link-navy" href="/about.html">about the project</a>.</p>
+    </div>
+  </div>
+</section>
 
   <section class="container reveal">
     <div class="two-col">
