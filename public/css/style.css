@@ -1314,3 +1314,24 @@ section.container.page-head { padding-top: 140px; padding-bottom: 40px; }
 
 /* Utilities that must beat a more specific component rule */
 .timeline-group h4.mt-40 { margin-top: 40px; }
+
+/* ---------- 4. Landing splash (haze.html) ---------- */
+:root { --nav-h: 74px; }
+:where(body.page-home) section.splash { padding: 0; }
+.splash { position: relative; height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h)); min-height: 360px; overflow: hidden; background: #55595f; }
+.splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.scroll-cue { position: absolute; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; color: #f7f4ee; font: 500 .72rem/1 "Inter", system-ui, sans-serif; letter-spacing: .32em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+.scroll-cue svg { animation: cue-bounce 1.6s ease-in-out infinite; filter: drop-shadow(0 1px 6px rgba(0,0,0,.5)); }
+.scroll-cue:focus-visible { outline: 2px solid #f7f4ee; outline-offset: 8px; }
+#content { scroll-margin-top: var(--nav-h, 74px); }
+@keyframes cue-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(9px); } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } html { scroll-behavior: auto; } }
+
+/* ---------- 5. Transparent navbar (haze.html only) ---------- */
+body.page-landing .splash { margin-top: calc(-1 * var(--nav-h)); height: 100vh; height: 100svh; }
+body.page-landing .nav.over { background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.page-landing .nav.over .brand, body.page-landing .nav.over .brand .dot, body.page-landing .nav.over .nav-toggle { color: #f7f4ee; }
+@media (min-width: 781px) {
+  body.page-landing .nav.over .nav-links a { color: #f7f4ee; }
+  body.page-landing .nav.over .nav-links a:hover { background: rgba(255,255,255,.16); }
+}

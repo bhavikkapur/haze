@@ -1,5 +1,8 @@
 <!DOCTYPE html><html lang="en">
   
+
+
+<head>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -32,8 +35,6 @@
   ]
 }
 </script>
-
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Haze | Air Quality Monitoring &amp; Pollution Source Analysis</title>
@@ -53,16 +54,16 @@
 <meta name="twitter:description" content="Haze is an open engineering initiative building low-cost PM2.5 and PM10 air-quality monitoring and data tools to trace particulate pollution and support evidence-based accountability in India.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="page-home">
-<header class="nav">
+<body class="page-home page-landing">
+<header class="nav over">
   <div class="nav-inner">
-    <a href="/home.html" class="brand">HAZE<span class="dot">.</span></a>
+    <a href="/haze.html" class="brand">HAZE<span class="dot">.</span></a>
     <button class="nav-toggle" aria-label="Toggle menu">≡</button>
     <nav class="nav-links">
-      <a href="/home.html" class="active">Home</a>
+      <a href="/haze.html" class="active">Home</a>
       <a href="/journal.html">Journal</a>
       <a href="/prototypes.html">Products</a>
       <a href="/roadmap.html">Roadmap</a>
@@ -73,16 +74,15 @@
   </div>
 </header>
 
-<main>
-  <section class="hero container">
-    <h1>Haze <span class="accent">open pollution</span> source attribution</h1>
-    <p class="lead">An open engineering initiative documenting every experiment, prototype, failure and breakthrough.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/journal.html">Read Mission Logs <span class="arrow">→</span></a>
-      <a class="btn btn-secondary" href="https://github.com/bhavikkapur/haze" target="_blank" rel="noreferrer">View GitHub</a>
-    </div>
-  </section>
+<section class="splash" id="splash" aria-label="Haze: the air, made visible">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <a class="scroll-cue" href="#content">
+    <span>Scroll now</span>
+    <svg viewBox="0 0 24 32" width="24" height="32" aria-hidden="true"><path d="M12 2v26M3 20l9 9 9-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</section>
 
+<main id="content">
   <section class="container" id="what-is-haze">
   <h2 class="section-title">What is Haze?</h2>
   <p class="section-lead">Haze is an open-source engineering initiative building low-cost optical sensor nodes that measure particulate matter (PM2.5 and PM10) and the data tools to analyse it. The project starts with construction-site dust in Indian cities, where residents have little verifiable evidence to hold sites accountable.</p>
@@ -205,6 +205,8 @@ While air quality monitoring websites did exist they did not attribute pollution
   const nav = document.querySelector('.nav');
   const onScroll = () => {
     if (!nav) return;
+    const splash = document.getElementById('splash');
+    nav.classList.toggle('over', !!splash && splash.getBoundingClientRect().bottom > nav.offsetHeight);
     if (window.scrollY > 8) nav.classList.add('scrolled');
     else nav.classList.remove('scrolled');
   };
@@ -220,4 +222,209 @@ While air quality monitoring websites did exist they did not attribute pollution
 </script>
 
 
+<script>
+(()=>{
+const cv=document.getElementById('c'),splash=document.getElementById('splash'),ctx=cv.getContext('2d');
+const mk=()=>document.createElement('canvas');
+const sky=mk(),smog=mk(),base=mk(),holeC=mk(),rimC=mk(),title=mk();
+const sctx=smog.getContext('2d'),hctx=holeC.getContext('2d'),rctx=rimC.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let cw,ch,dpr,GW,GH,N,F,H,P,n1,n2,n3,holeImg,rimImg,geo={cx:0,cy:0,w:1,h:1};
+
+/* ---------- noise ---------- */
+function hash(x,y,s){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s,1442695041);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+function vn(x,y,s,p){
+  let xi=Math.floor(x),yi=Math.floor(y);const fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  let x1=xi+1,y1=yi+1;
+  if(p){xi=((xi%p)+p)%p;yi=((yi%p)+p)%p;x1=((x1%p)+p)%p;y1=((y1%p)+p)%p}
+  const a=hash(xi,yi,s),b=hash(x1,yi,s),c=hash(xi,y1,s),d=hash(x1,y1,s);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function smogTex(size,seed,f0){
+  const c=mk();c.width=c.height=size;const x=c.getContext('2d'),im=x.createImageData(size,size),d=im.data;
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    let n=0,a=.5,f=f0,t=0;
+    for(let o=0;o<5;o++){n+=a*vn(i/size*f,j/size*f,seed+o,f);t+=a;a*=.52;f*=2}
+    n=Math.min(1,Math.max(0,(n/t-.25)*1.9));
+    const g=82+n*100,k=(j*size+i)*4;
+    d[k]=g*.97;d[k+1]=g*.985;d[k+2]=g;d[k+3]=60+n*170;
+  }
+  x.putImageData(im,0,0);return c;
+}
+const tA=smogTex(256,11,3),tB=smogTex(256,29,4),tC=smogTex(256,47,6);
+
+/* ---------- scene painting ---------- */
+function paintSky(){
+  const x=sky.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,ch);
+  g.addColorStop(0,'#0645c4');g.addColorStop(.45,'#1a7ff0');g.addColorStop(.8,'#6cc0ff');g.addColorStop(1,'#cdeaff');
+  x.fillStyle=g;x.fillRect(0,0,cw,ch);
+  const sx=cw*.7,sy=ch*.2,R=Math.max(cw,ch);
+  g=x.createRadialGradient(sx,sy,0,sx,sy,R*.55);
+  g.addColorStop(0,'rgba(255,252,235,1)');g.addColorStop(.04,'rgba(255,244,205,.95)');g.addColorStop(.18,'rgba(190,225,255,.45)');g.addColorStop(1,'rgba(120,190,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,cw,ch);
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let k=0;k<26;k++){
+    const cx=rnd()*cw,cy=ch*(.15+rnd()*.75),sc=(.6+rnd()*1.1)*ch*.09,n=7+(rnd()*6|0),puffs=[];
+    for(let m=0;m<n;m++)puffs.push([cx+(m/n-.5)*sc*5+(rnd()-.5)*sc,cy+(rnd()-.5)*sc*.5,sc*(.7+rnd()*.9)]);
+    for(let pass=0;pass<2;pass++)for(const p of puffs){
+      const oy=pass?0:p[2]*.25,gr=x.createRadialGradient(p[0],p[1]+oy,0,p[0],p[1]+oy,p[2]);
+      gr.addColorStop(0,pass?'rgba(255,255,255,.92)':'rgba(120,160,215,.5)');
+      gr.addColorStop(1,pass?'rgba(255,255,255,0)':'rgba(120,160,215,0)');
+      x.fillStyle=gr;x.fillRect(p[0]-p[2],p[1]+oy-p[2],p[2]*2,p[2]*2);
+    }
+  }
+  const tx=title.getContext('2d');tx.clearRect(0,0,cw,ch);paintText(tx);
+}
+function spaced(x,s,cx,y,sp){
+  const cs=[...s],ws=cs.map(c=>x.measureText(c).width),w=ws.reduce((a,b)=>a+b,0)+sp*(cs.length-1);
+  let px=cx-w/2;cs.forEach((c,k)=>{x.fillText(c,px,y);px+=ws[k]+sp});return w;
+}
+function paintText(x){
+  const vw=cv.clientWidth,vh=cv.clientHeight;
+  const fs=Math.min(Math.max(80,Math.min(.27*vw,.4*vh)),368)*dpr,sf=Math.min(Math.max(9.9,vw*.0105),12.8)*dpr,gap=Math.min(Math.max(19.2,vh*.034),35.2)*dpr;
+  const top=(ch-(.8*fs+gap+sf))/2,by=top+.76*fs,sy=top+.8*fs+gap+sf*.8;
+  x.save();x.textBaseline='alphabetic';x.fillStyle='#fbf8f1';
+  x.shadowColor='rgba(10,14,22,.5)';x.shadowBlur=40*dpr;x.shadowOffsetY=2*dpr;
+  x.font=`400 ${fs}px 'Instrument Serif','Cormorant Garamond',Georgia,serif`;
+  x.save();x.translate(cw/2,0);x.scale(.86,1);const tw=spaced(x,'HAZE',0,by,fs*.015);x.restore();
+  x.font=`500 ${sf}px Inter,system-ui,sans-serif`;x.shadowBlur=16*dpr;
+  const sw=spaced(x,'THE AIR, MADE VISIBLE',cw/2,sy,sf*.45);
+  x.restore();
+  const bot=sy+sf*.2;
+  geo={cx:cw/2,cy:(top+bot)/2,w:Math.max(tw*.86,sw),h:bot-top};
+}
+function paintBase(){
+  const x=base.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,ch);
+  g.addColorStop(0,'#3f444b');g.addColorStop(.45,'#66696d');g.addColorStop(.75,'#807f7d');g.addColorStop(1,'#6c6c6c');
+  x.fillStyle=g;x.fillRect(0,0,cw,ch);
+  const gx=cw*.5,gy=ch*.42,R=Math.max(cw,ch)*.6;
+  g=x.createRadialGradient(gx,gy,0,gx,gy,R);g.addColorStop(0,'rgba(190,187,180,.38)');g.addColorStop(1,'rgba(190,187,180,0)');
+  x.fillStyle=g;x.fillRect(0,0,cw,ch);
+  g=x.createLinearGradient(0,ch*.5,0,ch);g.addColorStop(0,'rgba(100,100,98,0)');g.addColorStop(1,'rgba(100,100,98,.45)');
+  x.fillStyle=g;x.fillRect(0,ch*.5,cw,ch*.5);
+}
+
+function build(){
+  paintSky();
+  const kx=GW/cw,ky=GH/ch,cx=geo.cx*kx,cy=geo.cy*ky,rx=geo.w*kx*.5/.72*1.18,ry=geo.h*ky*.5/.66*1.18;
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const wx=x+(vn(x/70,y/70,21)-.5)*rx*.5,wy=y+(vn(x/70,y/70,22)-.5)*ry*.5;
+    const dx=(wx-cx)/rx,dy=(wy-cy)/ry,d=Math.sqrt(dx*dx+dy*dy);
+    P[y*GW+x]=0;
+  }
+}
+/* ---------- sizing ---------- */
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,1.5);
+  cw=Math.round(cv.clientWidth*dpr);ch=Math.round(cv.clientHeight*dpr);
+  for(const c of [cv,sky,smog,base,title]){c.width=cw;c.height=ch}
+  GW=Math.min(820,Math.round(cw/1.4));GH=Math.round(GW*ch/cw);N=GW*GH;
+  holeC.width=rimC.width=GW;holeC.height=rimC.height=GH;
+  holeImg=hctx.createImageData(GW,GH);rimImg=rctx.createImageData(GW,GH);
+  F=new Float32Array(N);H=new Float32Array(N);P=new Float32Array(N);n1=new Float32Array(N);n2=new Float32Array(N);n3=new Float32Array(N);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const i=y*GW+x;
+    const wx=x+(vn(x/26,y/26,7)-.5)*34,wy=y+(vn(x/26,y/26,8)-.5)*34,rg=1-Math.abs(2*vn(wx/7,wy/7,9)-1);
+    n1[i]=vn(wx/34,wy/34,1)*.36+vn(wx/14,wy/14,2)*.26+rg*.22+vn(wx/4,wy/4,4)*.16;
+    n2[i]=vn(x/30,y/30,5);n3[i]=vn(x/1.3,y/1.3,6);
+  }
+  paintBase();build();lx=-1;kick();
+}
+
+/* ---------- tearing ---------- */
+const HOLD=()=>reduce.matches?.3:.5,RATE=1;
+let lx=-1,ly=-1,lt=0,pd=0,visible=true;
+function stamp(x,y,sp,wm){
+  const Rs=Math.min(Math.max(Math.min(cw,ch)*.1,60*dpr),130*dpr)*(.85+Math.min(sp,1)*.6)*wm;
+  const k=GW/cw,gx=x*k,gy=y*GH/ch,R=Rs*k,hold=HOLD();
+  const x0=Math.max(0,Math.floor(gx-R)),x1=Math.min(GW-1,Math.ceil(gx+R)),y0=Math.max(0,Math.floor(gy-R)),y1=Math.min(GH-1,Math.ceil(gy+R));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dx=x-gx,dy=y-gy,d=Math.sqrt(dx*dx+dy*dy)/R;if(d>=1)continue;
+    const v=2.1*sm((1-d)/.9),i=y*GW+x;
+    if(v>F[i])F[i]=v;
+    const h=hold*(.7+.6*n2[i]);if(h>H[i])H[i]=h;
+  }
+}
+function move(px,py,now){
+  const x=px*dpr,y=py*dpr;
+  if(lx<0){lx=x;ly=y;lt=now}
+  const dx=x-lx,dy=y-ly,dist=Math.hypot(dx,dy),sp=dist/Math.max(1,now-lt)/dpr/3;
+  const step=Math.max(8*dpr,Math.min(cw,ch)*.02),n=Math.max(1,Math.ceil(dist/step));
+  const b0=Math.min(Math.max(Math.min(cw,ch)*.1,60*dpr),130*dpr),nx=dist?-dy/dist:0,ny=dist?dx/dist:0;
+  for(let i=1;i<=n;i++){
+    const t=i/n,j=step*.9;pd+=dist/n;
+    const wm=.5+.95*vn(pd/(230*dpr),3.3,9),off=(vn(pd/(160*dpr),7.7,12)-.5)*b0*.9;
+    stamp(lx+dx*t+nx*off+(Math.random()-.5)*j,ly+dy*t+ny*off+(Math.random()-.5)*j,sp,wm);
+  }
+  lx=x;ly=y;lt=now;kick();
+}
+function at(e){const r=cv.getBoundingClientRect();move(e.clientX-r.left,e.clientY-r.top,e.timeStamp)}
+splash.addEventListener('pointermove',at,{passive:true});
+splash.addEventListener('pointerdown',e=>{lx=-1;at(e)},{passive:true});
+for(const t of ['pointerup','pointercancel','pointerleave'])splash.addEventListener(t,()=>{lx=-1});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{setNav();if(Math.round(cv.clientWidth*dpr)!==cw||Math.round(cv.clientHeight*dpr)!==ch)resize()},120)});
+reduce.addEventListener&&reduce.addEventListener('change',kick);
+function setNav(){const n=document.querySelector('.nav');if(n)document.documentElement.style.setProperty('--nav-h',n.offsetHeight+'px')}
+new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)kick()}).observe(splash);
+
+/* ---------- frame ---------- */
+let last=0,running=false,tm=0,was=false;
+function layer(tex,ts,ox,oy,al){
+  sctx.globalAlpha=al;ts=ts|0;
+  const sx=(((ox%ts)+ts)%ts)|0,sy=(((oy%ts)+ts)%ts)|0;
+  for(let y=-sy;y<ch;y+=ts)for(let x=-sx;x<cw;x+=ts)sctx.drawImage(tex,x,y,ts,ts);
+  sctx.globalAlpha=1;
+}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  if(!reduce.matches)tm+=dt;
+  const hd=holeImg.data,rd=rimImg.data;let act=0;
+  for(let i=0;i<N;i++){
+    let v=F[i];
+    if(v>0){
+      if(H[i]>0)H[i]-=dt;
+      else{v-=dt*RATE*(.3+1.5*n2[i]);if(v<0)v=0;F[i]=v}
+    }
+    const pv=P[i];if(pv>v)v=pv;
+    const o=i*4;
+    if(v<=0){if(hd[o+3]|rd[o+3]){hd[o+3]=0;rd[o+3]=0}continue}
+    act++;
+    const t=v+(n1[i]-.5)*1.9*Math.min(1,v*1.5)-.5,f=n3[i];
+    hd[o+3]=t>0?Math.min(1,t*22)*255:0;
+    let ra=0,r=247,g=244,b=238;
+    if(t<=0){
+      if(t>-.22)ra=sm((t+.22)/.2)*(.55+.55*f);
+      else if(t>-.5){ra=sm((t+.5)/.28)*.2;r=40;g=46;b=58}
+    }else if(t<.12&&f>.76)ra=(1-t/.12)*.9*(f-.76)/.24;
+    ra=Math.min(1,ra*Math.min(1,v*4));
+    rd[o]=r;rd[o+1]=g;rd[o+2]=b;rd[o+3]=ra*255;
+  }
+  if(act>0||was){hctx.putImageData(holeImg,0,0);rctx.putImageData(rimImg,0,0)}
+  const m=Math.max(cw,ch);
+  sctx.globalCompositeOperation='source-over';
+  sctx.drawImage(base,0,0);
+  layer(tA,m*1.0,tm*7,tm*2,.62);
+  layer(tB,m*.65,tm*14,-tm*3,.5);
+  layer(tC,m*.4,tm*28,tm*5,.42);
+  if(act>0||was){
+    sctx.imageSmoothingEnabled=true;sctx.imageSmoothingQuality='high';
+    sctx.globalCompositeOperation='destination-out';sctx.drawImage(holeC,0,0,cw,ch);
+    sctx.globalCompositeOperation='source-over';
+  }
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(sky,0,0);
+  ctx.drawImage(smog,0,0);
+  if(act>0)ctx.drawImage(rimC,0,0,cw,ch);
+  ctx.drawImage(title,0,0);
+  was=act>0;
+  if(visible&&(!reduce.matches||act>0))requestAnimationFrame(frame);else running=false;
+}
+function kick(){if(!running&&F){running=true;last=performance.now();requestAnimationFrame(frame)}}
+setNav();resize();
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load("400 100px 'Instrument Serif'"),document.fonts.load('500 12px Inter')]).then(()=>{build();kick()}).catch(()=>{});
+})();
+</script>
 </body></html>
